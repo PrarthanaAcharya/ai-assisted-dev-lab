@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f0">
+  <title>Class Survey Explorer</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20231f;
+      --muted: #6a7068;
+      --paper: #f6f5f0;
+      --card: #fffefa;
+      --line: #e5e5dc;
+      --green: #245c45;
+      --green-soft: #e7f0e9;
+      --orange: #e5a15e;
+      --shadow: 0 18px 55px rgba(37, 45, 37, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 10% 0%, rgba(229, 161, 94, .12), transparent 32rem),
+        var(--paper);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+
+    button, input { font: inherit; }
+    .shell { width: min(1050px, calc(100% - 36px)); margin: 0 auto; }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 0;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 750; }
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 11px;
+      background: var(--green);
+      color: white;
+      font-size: 18px;
+    }
+    .status { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #d29a39; }
+    .status-dot.ready { background: #4b9b69; }
+
+    .hero { padding: 49px 0 28px; text-align: center; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border: 1px solid #e8dfd0;
+      border-radius: 99px;
+      background: rgba(255, 254, 250, .72);
+      color: #806344;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    h1 {
+      max-width: 720px;
+      margin: 18px auto 12px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(42px, 7vw, 68px);
+      font-weight: 500;
+      letter-spacing: -.055em;
+      line-height: 1.04;
+    }
+    h1 span { color: var(--green); font-style: italic; }
+    .hero-copy { max-width: 560px; margin: 0 auto; color: var(--muted); font-size: 16px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 13px;
+      max-width: 720px;
+      margin: 30px auto 0;
+      text-align: left;
+    }
+    .stat {
+      min-height: 88px;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: rgba(255, 254, 250, .8);
+    }
+    .stat-label { display: block; color: var(--muted); font-size: 12px; }
+    .stat-value { display: block; margin-top: 3px; font-size: 20px; font-weight: 750; }
+
+    main { padding: 18px 0 58px; }
+    .explorer {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(270px, .8fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 19px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+    .ask-card { padding: clamp(21px, 4vw, 32px); }
+    .card-kicker { color: var(--green); font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    h2 { margin: 7px 0 5px; font-size: 23px; letter-spacing: -.03em; }
+    .section-copy { margin: 0; color: var(--muted); font-size: 14px; }
+    form { display: flex; gap: 10px; margin-top: 22px; }
+    input {
+      width: 100%;
+      min-width: 0;
+      padding: 14px 15px;
+      border: 1px solid #dcded4;
+      border-radius: 11px;
+      outline: none;
+      background: #fff;
+      color: var(--ink);
+      transition: border-color .2s, box-shadow .2s;
+    }
+    input:focus { border-color: #638a70; box-shadow: 0 0 0 3px rgba(36, 92, 69, .1); }
+    input::placeholder { color: #a0a49b; }
+    .ask-button {
+      flex: 0 0 auto;
+      padding: 0 19px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--green);
+      color: #fff;
+      cursor: pointer;
+      font-weight: 700;
+      transition: background .2s, transform .2s;
+    }
+    .ask-button:hover { background: #194b36; transform: translateY(-1px); }
+    .ask-button:focus-visible, .suggestion:focus-visible { outline: 3px solid #d9a86f; outline-offset: 3px; }
+    .examples-label { margin: 19px 0 9px; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .suggestions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .suggestion {
+      padding: 8px 11px;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      background: #fff;
+      color: #535a51;
+      cursor: pointer;
+      font-size: 12px;
+      transition: border-color .2s, background .2s;
+    }
+    .suggestion:hover { border-color: #aec4b1; background: var(--green-soft); }
+
+    .answer-card { min-height: 300px; padding: 24px; }
+    .answer-heading { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 12px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .answer-icon { display: grid; width: 27px; height: 27px; place-items: center; border-radius: 9px; background: var(--green-soft); color: var(--green); font-size: 14px; }
+    .question-echo { margin: 20px 0 5px; color: var(--muted); font-size: 13px; }
+    .answer-title { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 29px; font-weight: 500; letter-spacing: -.035em; line-height: 1.2; }
+    .answer-copy { margin: 10px 0 0; color: #555d53; font-size: 14px; }
+    .answer-details { display: grid; gap: 9px; margin: 17px 0 0; padding: 0; list-style: none; }
+    .detail-row { display: grid; grid-template-columns: minmax(70px, 1fr) auto; gap: 8px; align-items: center; font-size: 12px; }
+    .detail-label { overflow-wrap: anywhere; }
+    .detail-number { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .detail-track { grid-column: 1 / -1; height: 5px; overflow: hidden; border-radius: 99px; background: #edf0e9; }
+    .detail-bar { display: block; height: 100%; border-radius: inherit; background: #77a486; }
+    .answer-note { margin: 17px 0 0; padding-top: 12px; border-top: 1px solid var(--line); color: #858b82; font-size: 11px; }
+    .error { color: #8e4d35; }
+
+    footer { padding: 18px 0 28px; border-top: 1px solid var(--line); color: #858b82; font-size: 12px; text-align: center; }
+
+    @media (max-width: 760px) {
+      .hero { padding-top: 34px; }
+      .explorer { grid-template-columns: 1fr; }
+      .answer-card { min-height: 0; }
+    }
+    @media (max-width: 500px) {
+      .shell { width: min(100% - 24px, 1050px); }
+      header { padding: 17px 0; }
+      .status { font-size: 11px; }
+      .stats { gap: 8px; }
+      .stat { min-height: 76px; padding: 12px; }
+      .stat-value { font-size: 17px; }
+      form { flex-direction: column; }
+      .ask-button { min-height: 47px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✳</span> Class Wrapped</div>
+      <div class="status" role="status"><span class="status-dot" id="status-dot"></span><span id="status-text">Loading survey…</span></div>
+    </header>
+
+    <section class="hero" aria-labelledby="page-title">
+      <span class="eyebrow">✦ &nbsp; The class, in numbers</span>
+      <h1 id="page-title">Curious about the class?<br><span>Just ask.</span></h1>
+      <p class="hero-copy">Ask a question about the survey. The answers come from the class responses—not guesswork.</p>
+      <div class="stats" aria-label="Survey highlights">
+        <div class="stat"><span class="stat-label">Survey responses</span><strong class="stat-value" id="response-count">—</strong></div>
+        <div class="stat"><span class="stat-label">Most-picked IPL team</span><strong class="stat-value" id="top-team">—</strong></div>
+        <div class="stat"><span class="stat-label">Use AI for coding (yes / sometimes)</span><strong class="stat-value" id="ai-count">—</strong></div>
+      </div>
+    </section>
+
+    <main>
+      <div class="explorer">
+        <section class="card ask-card" aria-labelledby="ask-title">
+          <div class="card-kicker">Ask the data</div>
+          <h2 id="ask-title">What do you want to know?</h2>
+          <p class="section-copy">Type a question in your own words. Try a topic from the suggestions below.</p>
+          <form id="question-form">
+            <label for="question" hidden>Your question about the class survey</label>
+            <input id="question" name="question" type="search" placeholder="e.g. Which IPL team has the most fans?" autocomplete="off">
+            <button class="ask-button" type="submit">Ask <span aria-hidden="true">→</span></button>
+          </form>
+          <p class="examples-label">TRY ASKING</p>
+          <div class="suggestions" aria-label="Example questions">
+            <button class="suggestion" type="button" data-query="Which IPL team has the most fans?">🏏 &nbsp;Top IPL team</button>
+            <button class="suggestion" type="button" data-query="What is the average sleep?">☾ &nbsp;Average sleep</button>
+            <button class="suggestion" type="button" data-query="How many students use AI tools?">✦ &nbsp;AI use</button>
+            <button class="suggestion" type="button" data-query="Which programming language is most popular?">{ } &nbsp;Popular language</button>
+            <button class="suggestion" type="button" data-query="Which section sleeps the most?">↗ &nbsp;Compare sections</button>
+          </div>
+        </section>
+
+        <section class="card answer-card" aria-live="polite" aria-atomic="true">
+          <div class="answer-heading"><span class="answer-icon" aria-hidden="true">✦</span> Your answer</div>
+          <p class="question-echo" id="question-echo">A class poll, one answer away.</p>
+          <h2 class="answer-title" id="answer-title">Ask me anything about the survey.</h2>
+          <p class="answer-copy" id="answer-copy">I can summarize favorites, count responses, calculate numeric averages, and compare sections.</p>
+          <ul class="answer-details" id="answer-details"></ul>
+          <p class="answer-note" id="answer-note">Responses with blank answers are excluded from category counts and numeric calculations.</p>
+        </section>
+      </div>
+    </main>
+    <footer>Built from the anonymous class survey · Results describe this dataset, not everyone.</footer>
+  </div>
+
+  <script>
+    const CSV_URL = "./csv-parser/Class survey.csv";
+    const FIELDS = {
+      team: "Favourite IPL team",
+      ai: "Do you already use AI tools for coding?",
+      section: "Section",
+      sleep: "Hours of sleep last night",
+      python: "How comfortable are you with python",
+      git: "How familiar are you with Git",
+      screen: "Daily screen time in hours",
+      commute: "Commute to college in minutes",
+      music: "How many minutes did you listen to music in your most recent Wrapped (Spotify or YouTube Music) - optional",
+      language: "Favourite programming language",
+      drink: "Tea, coffee or neither",
+      food: "Biryani, dosa or pizza, if you could only eat one forever?",
+      movie: "Favorite movie watched in 2026",
+      singer: "Favourite singer",
+      platforms: "How do you listen to music?"
+    };
+
+    let responses = [];
+    let headers = [];
+    const $ = (selector) => document.querySelector(selector);
+    const form = $("#question-form");
+    const input = $("#question");
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let quoted = false;
+
+      for (let i = 0; i < text.length; i += 1) {
+        const char = text[i];
+        if (quoted) {
+          if (char === '"' && text[i + 1] === '"') {
+            cell += '"';
+            i += 1;
+          } else if (char === '"') {
+            quoted = false;
+          } else {
+            cell += char;
+          }
+        } else if (char === '"' && cell.length === 0) {
+          quoted = true;
+        } else if (char === ",") {
+          row.push(cell);
+          cell = "";
+        } else if (char === "\n" || char === "\r") {
+          row.push(cell);
+          if (row.some((value) => value.trim() !== "")) rows.push(row);
+          row = [];
+          cell = "";
+          if (char === "\r" && text[i + 1] === "\n") i += 1;
+        } else {
+          cell += char;
+        }
+      }
+
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell);
+        if (row.some((value) => value.trim() !== "")) rows.push(row);
+      }
+
+      if (rows.length < 2) throw new Error("The survey CSV has no response rows.");
+      const columns = rows[0].map((value) => value.replace(/^\uFEFF/, "").trim());
+      const data = rows.slice(1).map((values) => {
+        const record = {};
+        columns.forEach((column, index) => { record[column] = (values[index] || "").trim(); });
+        return record;
+      });
+      return { columns, data };
+    }
+
+    function countValues(field, split = false) {
+      const counts = new Map();
+      responses.forEach((response) => {
+        const raw = response[field] || "";
+        const values = split ? raw.split(";") : [raw];
+        values.forEach((value) => {
+          const label = value.trim().replace(/\s+/g, " ");
+          if (!label) return;
+          const key = label.toLocaleLowerCase();
+          const existing = counts.get(key);
+          if (existing) existing.count += 1;
+          else counts.set(key, { label, count: 1 });
+        });
+      });
+      return [...counts.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+    }
+
+    function numberFrom(value) {
+      const match = String(value || "").trim().match(/^[-+]?\d*\.?\d+/);
+      return match ? Number(match[0]) : null;
+    }
+
+    function numericValues(field) {
+      return responses.map((response) => numberFrom(response[field])).filter((value) => value !== null && Number.isFinite(value));
+    }
+
+    function formatNumber(value) {
+      return new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(value);
+    }
+
+    function setAnswer(question, title, copy, details = [], note = "") {
+      $("#question-echo").textContent = question;
+      $("#answer-title").textContent = title;
+      $("#answer-copy").textContent = copy;
+      $("#answer-note").textContent = note || "Blank responses are excluded. Results reflect only the survey data.";
+      const list = $("#answer-details");
+      list.replaceChildren();
+      const maximum = Math.max(1, ...details.map((item) => item.count));
+      details.forEach((item) => {
+        const row = document.createElement("li");
+        row.className = "detail-row";
+        const label = document.createElement("span");
+        label.className = "detail-label";
+        label.textContent = item.label;
+        const value = document.createElement("span");
+        value.className = "detail-number";
+        value.textContent = item.value || String(item.count);
+        row.append(label, value);
+        if (item.count !== undefined) {
+          const track = document.createElement("span");
+          track.className = "detail-track";
+          const bar = document.createElement("span");
+          bar.className = "detail-bar";
+          bar.style.width = `${Math.max(3, (item.count / maximum) * 100)}%`;
+          track.append(bar);
+          row.append(track);
+        }
+        list.append(row);
+      });
+    }
+
+    function mostPopular(question, field, subject, split = false) {
+      const ranked = countValues(field, split);
+      if (!ranked.length) {
+        setAnswer(question, "No responses found", `There are no recorded answers for ${subject}.`);
+        return;
+      }
+      const validCount = ranked.reduce((sum, item) => sum + item.count, 0);
+      const leader = ranked[0];
+      const percentage = Math.round((leader.count / validCount) * 100);
+      setAnswer(
+        question,
+        `${leader.label} is number one`,
+        `${leader.count} ${leader.count === 1 ? "response" : "responses"} picked ${leader.label} for ${subject} (${percentage}% of ${validCount} answered responses).`,
+        ranked.slice(0, 5),
+        "Counts are based on nonblank answers; multi-select music platforms count each selection."
+      );
+    }
+
+    function showDistribution(question, field, heading, split = false) {
+      const ranked = countValues(field, split);
+      const total = ranked.reduce((sum, item) => sum + item.count, 0);
+      setAnswer(question, heading, `${total} answered responses, shown from most to least common.`, ranked.slice(0, 7));
+    }
+
+    function metricFor(question) {
+      if (/\bsleep(?:s|ing)?\b|\bslept\b/.test(question)) return { field: FIELDS.sleep, label: "hours of sleep", key: "sleep" };
+      if (/\bpython\b/.test(question)) return { field: FIELDS.python, label: "Python comfort (out of 5)", key: "python" };
+      if (/\bgit\b/.test(question)) return { field: FIELDS.git, label: "Git familiarity (out of 5)", key: "git" };
+      if (/\bscreen\b/.test(question)) return { field: FIELDS.screen, label: "hours of daily screen time", key: "screen" };
+      if (/\bcommute\b|\btravel\b/.test(question)) return { field: FIELDS.commute, label: "commute minutes", key: "commute" };
+      if (/\bmusic\b|\bwrapped\b|\blisten/.test(question)) return { field: FIELDS.music, label: "minutes listened in Wrapped", key: "music" };
+      return null;
+    }
+
+    function answerNumeric(question, metric) {
+      const values = numericValues(metric.field).sort((a, b) => a - b);
+      if (!values.length) {
+        setAnswer(question, "No numeric answers found", `There are no usable numeric responses for ${metric.label}.`);
+        return;
+      }
+      let result;
+      let label;
+      if (/\bmedian\b/.test(question)) {
+        const middle = Math.floor(values.length / 2);
+        result = values.length % 2 ? values[middle] : (values[middle - 1] + values[middle]) / 2;
+        label = "Median";
+      } else {
+        result = values.reduce((sum, value) => sum + value, 0) / values.length;
+        label = "Average";
+      }
+      setAnswer(
+        question,
+        `${formatNumber(result)} ${metric.label}`,
+        `${label} calculated from ${values.length} numeric responses.`,
+        [
+          { label: "Lowest", count: values[0], value: formatNumber(values[0]) },
+          { label: "Highest", count: values[values.length - 1], value: formatNumber(values[values.length - 1]) }
+        ],
+        "Numeric entries are used as recorded; unusual values have not been removed."
+      );
+    }
+
+    function compareSections(question, metric) {
+      const groups = new Map();
+      responses.forEach((response) => {
+        const section = (response[FIELDS.section] || "").trim();
+        const value = numberFrom(response[metric.field]);
+        if (!section || value === null || !Number.isFinite(value)) return;
+        if (!groups.has(section)) groups.set(section, []);
+        groups.get(section).push(value);
+      });
+      const ranked = [...groups.entries()]
+        .map(([section, values]) => ({ label: `Section ${section}`, count: values.reduce((sum, value) => sum + value, 0) / values.length, value: `${formatNumber(values.reduce((sum, value) => sum + value, 0) / values.length)} avg · ${values.length} responses` }))
+        .sort((a, b) => b.count - a.count);
+      if (!ranked.length) {
+        setAnswer(question, "Not enough data to compare", `No numeric ${metric.label} responses were available by section.`);
+        return;
+      }
+      const top = ranked[0];
+      setAnswer(question, `${top.label} has the highest average`, `Its average is ${formatNumber(top.count)} ${metric.label}.`, ranked, "Only nonblank section labels and numeric answers are included.");
+    }
+
+    function answerQuestion(rawQuestion) {
+      const question = rawQuestion.trim();
+      const query = question.toLocaleLowerCase();
+      if (!query) {
+        setAnswer("Your question", "Type a question first.", "For example: “Which IPL team has the most fans?”");
+        input.focus();
+        return;
+      }
+
+      if (/\b(ipl|team|fan\s*base|fans)\b/.test(query)) {
+        mostPopular(question, FIELDS.team, "IPL team");
+      } else if (/\b(ai|artificial intelligence)\b/.test(query)) {
+        showDistribution(question, FIELDS.ai, "AI use in the class");
+      } else if (/\bplatform\b|\bspotify\b|\byoutube music\b|\bhow do .* listen\b/.test(query)) {
+        showDistribution(question, FIELDS.platforms, "Music platforms", true);
+      } else if (/\bprogramming\b|\blanguage\b|\bcoding language\b/.test(query)) {
+        mostPopular(question, FIELDS.language, "programming language");
+      } else if (/\b(singer|artist)\b/.test(query)) {
+        mostPopular(question, FIELDS.singer, "favourite singer");
+      } else if (/\b(movie|film)\b/.test(query)) {
+        mostPopular(question, FIELDS.movie, "favourite movie");
+      } else if (/\b(food|biryani|dosa|pizza|eat)\b/.test(query)) {
+        mostPopular(question, FIELDS.food, "food choice");
+      } else if (/\b(chai|coffee|tea|drink)\b/.test(query)) {
+        showDistribution(question, FIELDS.drink, "Class drink preferences");
+      } else if (/\b(how many|number of|count|total|responses|students)\b/.test(query) && /\b(response|student|people|class)\b/.test(query)) {
+        setAnswer(question, `${responses.length} survey responses`, "That is the total number of non-empty response rows in the dataset.");
+      } else if (/\b(section|grade)\b/.test(query) && !metricFor(query)) {
+        showDistribution(question, FIELDS.section, "Responses by section");
+      } else {
+        const metric = metricFor(query);
+        if (metric && /\b(section|compare|which group)\b/.test(query)) {
+          compareSections(question, metric);
+        } else if (metric && /\b(average|mean|median|typical)\b/.test(query)) {
+          answerNumeric(question, metric);
+        } else if (metric) {
+          answerNumeric(question, metric);
+        } else {
+          setAnswer(
+            question,
+            "I couldn’t match that to a survey question.",
+            "Try asking about IPL teams, AI use, programming languages, music, food, movies, drinks, sections, sleep, Python, Git, screen time, commute, or Wrapped minutes.",
+            [],
+            "I only answer from the fields included in this class survey."
+          );
+        }
+      }
+    }
+
+    function updateHighlights() {
+      $("#response-count").textContent = String(responses.length);
+      const teams = countValues(FIELDS.team);
+      $("#top-team").textContent = teams.length ? teams[0].label : "—";
+      const aiAnswers = responses.filter((response) => /^(yes|sometimes)$/i.test((response[FIELDS.ai] || "").trim())).length;
+      $("#ai-count").textContent = `${aiAnswers} / ${responses.length}`;
+    }
+
+    async function loadSurvey() {
+      try {
+        const response = await fetch(CSV_URL);
+        if (!response.ok) throw new Error(`Could not load the survey CSV (HTTP ${response.status}).`);
+        const parsed = parseCsv(await response.text());
+        headers = parsed.columns;
+        responses = parsed.data;
+        const missing = Object.values(FIELDS).filter((field) => !headers.includes(field));
+        if (missing.length) throw new Error(`Survey CSV is missing expected columns: ${missing.join(", ")}.`);
+        updateHighlights();
+        $("#status-dot").classList.add("ready");
+        $("#status-text").textContent = "Survey data loaded";
+        answerQuestion("Which IPL team has the most fans?");
+      } catch (error) {
+        $("#status-text").textContent = "Could not load survey";
+        setAnswer("Survey data", "The survey data didn’t load.", error.message, [], "Start this page from a local web server so the browser can read the CSV.");
+        $("#answer-title").classList.add("error");
+      }
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      $("#answer-title").classList.remove("error");
+      answerQuestion(input.value);
+    });
+    document.querySelectorAll(".suggestion").forEach((button) => {
+      button.addEventListener("click", () => {
+        input.value = button.dataset.query || "";
+        $("#answer-title").classList.remove("error");
+        answerQuestion(input.value);
+        input.focus();
+      });
+    });
+
+    loadSurvey();
+  </script>
+</body>
+</html>
